@@ -1,10 +1,15 @@
+
 import streamlit as st
 from deep_translator import GoogleTranslator
 
-st.set_page_config(page_title="Language Translation Tool", page_icon="🌍", layout="centered")
+st.set_page_config(
+    page_title="Language Translation Tool",
+    page_icon="🌍",
+    layout="centered"
+)
 
 st.title("🌍 Language Translation Tool")
-st.write("Translate text between languages in a few simple steps.")
+st.write("Translate text into different languages.")
 
 languages = {
     "English": "en",
@@ -16,30 +21,55 @@ languages = {
     "Arabic": "ar",
     "Chinese (Simplified)": "zh-CN",
     "Bengali": "bn",
-    "Marathi": "mr",
+    "Marathi": "mr"
 }
 
 col1, col2 = st.columns(2)
+
 with col1:
-    source_name = st.selectbox("Translate from", list(languages.keys()), index=0)
+    source_name = st.selectbox(
+        "Source Language",
+        list(languages.keys())
+    )
+
 with col2:
-    target_name = st.selectbox("Translate to", list(languages.keys()), index=1)
+    target_name = st.selectbox(
+        "Target Language",
+        list(languages.keys()),
+        index=1
+    )
 
-text = st.text_area("Enter your text", placeholder="Type something to translate...", height=150)
+user_text = st.text_area(
+    "Enter Text",
+    placeholder="Type something here...",
+    height=120
+)
 
-if st.button("Translate", type="primary", use_container_width=True):
-    if not text.strip():
-        st.warning("Please enter some text first.")
+if st.button("Translate", type="primary"):
+
+    if not user_text.strip():
+        st.warning("Please enter some text.")
+
     elif source_name == target_name:
-        st.info("Choose two different languages.")
+        st.warning("Choose different languages.")
+
     else:
         try:
-            translated = GoogleTranslator(
+            translator = GoogleTranslator(
                 source=languages[source_name],
                 target=languages[target_name]
-            ).translate(text)
-            st.subheader("Translated text")
-            st.text_area("Result", value=translated, height=150)
-            st.caption("Translation is provided by an online translation service. Check important translations before using them.")
+            )
+
+            result = translator.translate(user_text)
+
+            if result:
+                st.subheader("Translated Text")
+                st.success(result)
+            else:
+                st.error("No translation received.")
+
         except Exception as error:
-            st.error("Translation could not be completed. Please check your internet connection and try again.")
+            st.error(f"Translation Error: {error}")
+            st.exception(error)
+
+st.caption("CodeAlpha AI Internship Project")
