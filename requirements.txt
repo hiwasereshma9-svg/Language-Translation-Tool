@@ -1,1 +1,3 @@
-streamlit>=1.32.0\ndeep-translator>=1.11.4\n
+
+streamlit
+deep-translator
