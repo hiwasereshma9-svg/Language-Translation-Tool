@@ -1,6 +1,6 @@
 
 import streamlit as st
-from deep_translator import GoogleTranslator
+import requests
 
 st.set_page_config(
     page_title="Language Translation Tool",
@@ -55,21 +55,37 @@ if st.button("Translate", type="primary"):
 
     else:
         try:
-            translator = GoogleTranslator(
-                source=languages[source_name],
-                target=languages[target_name]
+            url = "https://api.mymemory.translated.net/get"
+
+            params = {
+                "q": user_text,
+                "langpair": (
+                    f"{languages[source_name]}|"
+                    f"{languages[target_name]}"
+                )
+            }
+
+            response = requests.get(
+                url,
+                params=params,
+                timeout=20
             )
 
-            result = translator.translate(user_text)
+            response.raise_for_status()
+            data = response.json()
 
-            if result:
+            if data.get("responseStatus") == 200:
+                result = data["responseData"]["translatedText"]
+
                 st.subheader("Translated Text")
                 st.success(result)
             else:
-                st.error("No translation received.")
+                st.error("Translation service is unavailable.")
 
-        except Exception as error:
-            st.error(f"Translation Error: {error}")
-            st.exception(error)
+        except requests.exceptions.RequestException:
+            st.error("Network error. Please try again later.")
+
+        except Exception:
+            st.error("Something went wrong. Please try again.")
 
 st.caption("CodeAlpha AI Internship Project")
